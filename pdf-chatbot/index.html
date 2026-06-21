@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocBot — PDF Chatbot Demo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #F9F7F7; color: #112D4E; }
+    .hero { background: linear-gradient(135deg, #112D4E, #112D4E); color: #F9F7F7; padding: 60px 24px; text-align: center; }
+    .hero h1 { font-size: 2.2rem; margin-bottom: 8px; }
+    .hero h1 span { color: #3F72AF; }
+    .hero p { color: #3F72AF; max-width: 500px; margin: 0 auto; line-height: 1.6; }
+    .content { max-width: 700px; margin: 0 auto; padding: 40px 24px; }
+    .content h2 { font-size: 1.3rem; margin-bottom: 12px; }
+    .content p { color: #3F72AF; line-height: 1.7; margin-bottom: 16px; }
+    .card { background: #F9F7F7; border-radius: 14px; padding: 24px; border: 1px solid #3F72AF; margin: 20px 0; }
+    .card h3 { font-size: 1rem; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .card p { font-size: 0.9rem; margin-bottom: 0; }
+    code { background: #F9F7F7; padding: 2px 6px; border-radius: 4px; font-size: 0.85rem; color: #3F72AF; }
+    .footer { text-align: center; padding: 32px; color: #3F72AF; font-size: 0.85rem; border-top: 1px solid #3F72AF; }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1><span>DocBot</span> — PDF Chatbot</h1>
+    <p>Ask questions about your documents. The bot answers only from your PDFs.</p>
+  </div>
+
+  <div class="content">
+    <div class="card">
+      <h3>&#x1F4CB; How to Use</h3>
+      <p>Place your PDF files in the <code>pdfs/</code> directory, run <code>python ingest.py</code>, then start the backend. Click the chat icon in the bottom-right to ask questions.</p>
+    </div>
+
+    <h2>Example Questions</h2>
+    <p>Once you've loaded documents, try asking things like:</p>
+    <ul style="margin-left:20px;color:#3F72AF;line-height:2">
+      <li>"What is the return policy?"</li>
+      <li>"How do I reset my password?"</li>
+      <li>"What services do you offer?"</li>
+      <li>"What are the pricing plans?"</li>
+    </ul>
+
+    <div class="card" style="background:rgba(63,114,175,0.08);border-color:rgba(63,114,175,0.2)">
+      <h3>&#x26A0;&#xFE0F; Backend Required</h3>
+      <p>The chat widget connects to a Python FastAPI backend. Make sure the server is running on <code>http://localhost:8000</code> before testing. See the README for setup instructions.</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    &copy; 2026 DocBot — PDF-powered Q&A Chatbot
+  </div>
+
+  <!-- ========== PDF BOT WIDGET ========== -->
+  <script
+    src="widget.js"
+    data-api="http://localhost:8000"
+    data-name="DocBot"
+    data-icon="robo.png"
+    data-color="#3F72AF"
+  ></script>
+</body>
+</html>

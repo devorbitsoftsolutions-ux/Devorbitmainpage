@@ -1,0 +1,602 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  MENTOR
+  REVIEWER
+  INTERN
+  HR
+  GUEST
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+enum LessonType {
+  VIDEO
+  READING
+  CODING
+  ASSIGNMENT
+  QUIZ
+}
+
+enum QuestionType {
+  MCQ
+  MULTIPLE_SELECT
+  TRUE_FALSE
+  FILL_BLANK
+  SHORT_ANSWER
+  CODING
+}
+
+enum SubmissionType {
+  FILE
+  ZIP
+  GITHUB
+  URL
+  TEXT
+}
+
+enum ProjectStatus {
+  ASSIGNED
+  IN_PROGRESS
+  SUBMITTED
+  REVIEW
+  APPROVED
+  REJECTED
+  REVISION
+}
+
+enum ReviewDecision {
+  APPROVED
+  REJECTED
+  REVISION
+}
+
+enum CertificateStatus {
+  LOCKED
+  READY
+  GENERATED
+  REVOKED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  PUSH
+}
+
+enum AchievementType {
+  BADGE
+  XP
+  STREAK
+  CERTIFICATE
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  password      String?
+  name          String?
+  avatar        String?
+  role          Role     @default(INTERN)
+  bio           String?
+  title         String?
+  githubId      String?
+  githubToken   String?
+  clerkId       String?  @unique
+  isActive      Boolean  @default(true)
+  lastLogin     DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  mentorCourses     Course[]          @relation("MentorCourses")
+  reviews           ProjectReview[]
+  submissions       Submission[]
+  certificates      Certificate[]
+  workspace         Workspace?
+  githubAccount     GitHubAccount?
+  discussions       Discussion[]
+  comments          Comment[]
+  messagesSent      Message[]         @relation("SentMessages")
+  messagesReceived  Message[]         @relation("ReceivedMessages")
+  progress          Progress[]
+  achievements      UserAchievement[]
+  attendance        Attendance[]
+  notifications     Notification[]
+  enrollments       Enrollment[]
+  quizAttempts      QuizAttempt[]
+  testAttempts      TestAttempt[]
+  projectSubmissions ProjectSubmission[]
+
+  @@map("users")
+}
+
+model Course {
+  id            String      @id @default(cuid())
+  title         String
+  description   String
+  thumbnail     String?
+  category      String?
+  level         CourseLevel @default(BEGINNER)
+  duration      String?
+  tags          String[]
+  requirements  String[]
+  mentorId      String?
+  mentor        User?       @relation("MentorCourses", fields: [mentorId], references: [id])
+  isPublished   Boolean     @default(false)
+  isArchived    Boolean     @default(false)
+  order         Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  modules     Module[]
+  enrollments Enrollment[]
+  projects    Project[]
+
+  @@map("courses")
+}
+
+model Module {
+  id            String   @id @default(cuid())
+  title         String
+  description   String?
+  courseId       String
+  course        Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  order         Int      @default(0)
+  isLocked      Boolean  @default(false)
+  isPublished   Boolean  @default(true)
+  scheduledDate DateTime?
+  prerequisiteId String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  lessons    Lesson[]
+  quizzes    Quiz[]
+  tests      Test[]
+  projects   Project[]
+
+  @@map("modules")
+}
+
+model Lesson {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  type        LessonType @default(READING)
+  content     Json?
+  videoUrl    String?
+  videoProvider String?
+  duration    Int?
+  moduleId    String
+  module      Module     @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  order       Int        @default(0)
+  isPublished Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  resources Resource[]
+
+  @@map("lessons")
+}
+
+model Resource {
+  id        String   @id @default(cuid())
+  title     String
+  type      String
+  url       String?
+  fileSize  Int?
+  lessonId   String?
+  lesson    Lesson?  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@map("resources")
+}
+
+model Quiz {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  moduleId    String
+  module      Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  timeLimit   Int?
+  passingScore Int     @default(70)
+  maxAttempts Int      @default(3)
+  shuffleQuestions Boolean @default(false)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  questions     Question[]
+  quizAttempts  QuizAttempt[]
+
+  @@map("quizzes")
+}
+
+model Question {
+  id          String       @id @default(cuid())
+  text        String
+  type        QuestionType @default(MCQ)
+  options     Json?
+  answer      String?
+  explanation String?
+  points      Int          @default(1)
+  quizId      String?
+  quiz        Quiz?        @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  testId      String?
+  test        Test?        @relation(fields: [testId], references: [id], onDelete: Cascade)
+  order       Int          @default(0)
+  createdAt   DateTime     @default(now())
+
+  @@map("questions")
+}
+
+model QuizAttempt {
+  id        String   @id @default(cuid())
+  quizId    String
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers   Json?
+  score     Int?
+  passed    Boolean?
+  startedAt DateTime @default(now())
+  completedAt DateTime?
+
+  @@map("quiz_attempts")
+}
+
+model Test {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  type        String   @default("MODULE")
+  moduleId    String
+  module      Module   @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  timeLimit   Int?
+  passingScore Int     @default(60)
+  maxAttempts Int      @default(2)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  questions     Question[]
+  testAttempts  TestAttempt[]
+
+  @@map("tests")
+}
+
+model TestAttempt {
+  id          String   @id @default(cuid())
+  testId      String
+  test        Test     @relation(fields: [testId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers     Json?
+  score       Int?
+  passed      Boolean?
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+
+  @@map("test_attempts")
+}
+
+model Assignment {
+  id            String       @id @default(cuid())
+  title         String
+  description   String
+  instructions  String?
+  dueDate       DateTime?
+  maxMarks      Int          @default(100)
+  rubric        Json?
+  allowedSubmissionTypes SubmissionType[]
+  moduleId      String?
+  lessonId      String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  submissions Submission[]
+
+  @@map("assignments")
+}
+
+model Submission {
+  id            String         @id @default(cuid())
+  assignmentId  String
+  assignment    Assignment     @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type          SubmissionType
+  content       String?
+  fileUrl       String?
+  marks         Int?
+  feedback      String?
+  status        String         @default("SUBMITTED")
+  submittedAt   DateTime       @default(now())
+  reviewedAt    DateTime?
+  reviewerId    String?
+
+  @@map("submissions")
+}
+
+model Project {
+  id            String        @id @default(cuid())
+  title         String
+  description   String
+  requirements  String[]
+  deliverables  String[]
+  rubric        Json?
+  dueDate       DateTime?
+  type          String        @default("MINI")
+  courseId       String
+  course        Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  moduleId      String?
+  module        Module?       @relation(fields: [moduleId], references: [id])
+  isMandatory   Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  projectSubmissions ProjectSubmission[]
+
+  @@map("projects")
+}
+
+model ProjectSubmission {
+  id          String        @id @default(cuid())
+  projectId   String
+  project     Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status      ProjectStatus @default(ASSIGNED)
+  githubUrl   String?
+  fileUrl     String?
+  liveUrl     String?
+  notes       String?
+  submittedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  reviews ProjectReview[]
+
+  @@map("project_submissions")
+}
+
+model ProjectReview {
+  id                String         @id @default(cuid())
+  submissionId      String
+  submission        ProjectSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  reviewerId        String
+  reviewer          User           @relation(fields: [reviewerId], references: [id])
+  decision          ReviewDecision
+  score             Int?
+  strengths         String[]
+  weaknesses        String[]
+  recommendations   String[]
+  feedback          String?
+  aiReview          Json?
+  isAiReview        Boolean        @default(false)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@map("project_reviews")
+}
+
+model Certificate {
+  id              String            @id @default(cuid())
+  userId          String
+  user            User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId         String?
+  projectId       String?
+  certificateId   String            @unique
+  internName      String
+  courseName      String
+  projectName     String?
+  completionDate  DateTime          @default(now())
+  status          CertificateStatus @default(LOCKED)
+  metadata        Json?
+  createdAt       DateTime          @default(now())
+
+  @@map("certificates")
+}
+
+model Enrollment {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId   String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  progress  Float    @default(0)
+  startedAt DateTime @default(now())
+  completedAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, courseId])
+  @@map("enrollments")
+}
+
+model Progress {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId  String?
+  moduleId  String?
+  completed Boolean  @default(false)
+  score     Int?
+  timeSpent Int?
+  metadata  Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("progress")
+}
+
+model Discussion {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId   String?
+  moduleId  String?
+  lessonId  String?
+  isPinned  Boolean  @default(false)
+  isLocked  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  comments Comment[]
+
+  @@map("discussions")
+}
+
+model Comment {
+  id           String    @id @default(cuid())
+  content      String
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  discussionId String
+  discussion   Discussion @relation(fields: [discussionId], references: [id], onDelete: Cascade)
+  parentId     String?
+  upvotes      Int       @default(0)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@map("comments")
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  content   String
+  senderId  String
+  sender    User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId String
+  receiver  User     @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("messages")
+}
+
+model Notification {
+  id        String              @id @default(cuid())
+  userId    String
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String              @default("INFO")
+  channel   NotificationChannel @default(IN_APP)
+  link      String?
+  read      Boolean             @default(false)
+  createdAt DateTime            @default(now())
+
+  @@map("notifications")
+}
+
+model Attendance {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String?
+  session   LiveSession?     @relation(fields: [sessionId], references: [id])
+  status    AttendanceStatus @default(PRESENT)
+  date      DateTime         @default(now())
+  createdAt DateTime         @default(now())
+
+  @@map("attendance")
+}
+
+model Workspace {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider      String   @default("gitpod")
+  workspaceUrl  String?
+  containerImage String?
+  resources     Json?
+  isActive      Boolean  @default(true)
+  expiresAt     DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("workspaces")
+}
+
+model GitHubAccount {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  githubId  String   @unique
+  username  String?
+  email     String?
+  avatarUrl String?
+  token     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("github_accounts")
+}
+
+model Achievement {
+  id          String          @id @default(cuid())
+  name        String
+  description String?
+  icon        String?
+  type        AchievementType @default(BADGE)
+  xpPoints    Int             @default(0)
+  criteria    Json?
+  createdAt   DateTime        @default(now())
+
+  users UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  earnedAt      DateTime @default(now())
+
+  @@unique([userId, achievementId])
+  @@map("user_achievements")
+}
+
+model LiveSession {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  provider    String   @default("zoom")
+  meetingUrl  String?
+  startTime   DateTime
+  endTime     DateTime?
+  courseId     String?
+  mentorId    String
+  recordingUrl String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  attendees Attendance[]
+
+  @@map("live_sessions")
+}

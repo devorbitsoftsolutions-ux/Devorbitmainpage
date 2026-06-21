@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internship Opportunities - DevOrbit</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; background: #F9F7F7; margin:0; color:#112D4E; }
+  .card { background:#F9F7F7; border:1px solid #3F72AF; border-radius:16px; padding:28px; transition:all .2s; }
+  .card:hover { border-color:rgba(63,114,175,0.3); box-shadow:0 4px 20px rgba(63,114,175,0.08); transform:translateY(-2px); }
+  .badge { display:inline-block; padding:3px 12px; border-radius:999px; font-size:.75rem; font-weight:500; background:rgba(63,114,175,0.12); color:#112D4E; }
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 24px; border-radius:10px; font-weight:600; font-size:.9rem; border:0; cursor:pointer; transition:all .2s; text-decoration:none; }
+  .btn-primary { background:#3F72AF; color:#F9F7F7; }
+  .btn-primary:hover { background:#112D4E; }
+  header { background:#F9F7F7; border-bottom:1px solid #3F72AF; padding:16px 24px; display:flex; align-items:center; justify-content:space-between; }
+  header h1 { font-size:1.3rem; font-weight:700; display:flex; align-items:center; gap:8px; }
+</style>
+<style>
+  .text-slate-900 { color: #112D4E !important; }
+  .text-slate-500 { color: #3F72AF !important; }
+  .text-slate-400 { color: #3F72AF !important; }
+  .text-red-500 { color: #3F72AF !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="/" class="no-underline flex items-center"><img src="/logo.png" alt="DevOrbit" class="h-16 w-auto"></a>
+  <a href="http://localhost:3000" class="btn" style="background:#F9F7F7;color:#3F72AF;padding:8px 16px;font-size:.8rem">← Back to Main Site</a>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-12">
+  <div class="text-center mb-12">
+    <h2 class="text-4xl font-bold text-slate-900 mb-3" style="font-weight:800">Launch Your Career</h2>
+    <p class="text-slate-500 text-lg max-w-2xl mx-auto">Join DevOrbit's internship program and work on real-world projects with cutting-edge technology.</p>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="rolesGrid"></div>
+  <div id="rolesLoading" class="text-center py-12"><p class="text-slate-400">Loading opportunities...</p></div>
+  <div id="rolesEmpty" class="hidden text-center py-12"><p class="text-slate-500">No opportunities available at the moment. Check back later!</p></div>
+</div>
+
+<script>
+fetch('/api/roles').then(r => r.json()).then(roles => {
+  document.getElementById('rolesLoading').classList.add('hidden');
+  const grid = document.getElementById('rolesGrid');
+  if (!roles.length) {
+    document.getElementById('rolesEmpty').classList.remove('hidden');
+    return;
+  }
+  grid.innerHTML = roles.map(r => `
+    <div class="card">
+      <div style="font-size:2rem;margin-bottom:12px">${r.iconEmoji || '🚀'}</div>
+      <h3 class="text-xl font-bold mb-2">${r.title}</h3>
+      <p class="text-slate-500 text-sm mb-4">${r.description || ''}</p>
+      <span class="badge mb-4">${r.badgeText || 'Open'}</span>
+      <div><a href="/apply?role=${encodeURIComponent(r.title)}" class="btn btn-primary">Apply Now →</a></div>
+    </div>
+  `).join('');
+}).catch(() => {
+  document.getElementById('rolesLoading').innerHTML = '<p class="text-red-500">Failed to load opportunities. Please refresh.</p>';
+});
+</script>
+
+</body>
+</html>

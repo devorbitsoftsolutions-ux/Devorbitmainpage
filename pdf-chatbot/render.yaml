@@ -1,0 +1,24 @@
+# Render blueprints config — deploy DocBot backend for free
+# 1. Push this repo to GitHub
+# 2. Go to https://dashboard.render.com/blueprints
+# 3. Connect your repo — Render auto-detects this file
+# 4. Set GEMINI_API_KEY as environment variable
+
+services:
+  - type: web
+    name: docbot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: LLM_BACKEND
+        value: openrouter
+      - key: USE_HUGGINGFACE
+        value: "true"
+      - key: OPENROUTER_API_KEY
+        sync: false  # you'll set this manually in Render dashboard
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "30"

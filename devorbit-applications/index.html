@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/favicon-192.png" sizes="192x192" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+    <title>DevOrbit Applications</title>
+    <style>
+      :root {
+        --brand-dark: #112D4E;
+        --brand-mid: #3F72AF;
+        --bg-primary: #F9F7F7;
+        --bg-surface: #DBE2EF;
+        --bg-elevated: #F9F7F7;
+        --text-primary: #112D4E;
+        --text-secondary: #3F72AF;
+        --text-muted: rgba(63, 114, 175, 0.6);
+        --accent-primary: #3F72AF;
+        --accent-secondary: #3F72AF;
+        --border-color: rgba(63, 114, 175, 0.2);
+      }
+      [data-theme="dark"] {
+        --bg-primary: #111844;
+        --bg-surface: rgba(75, 86, 148, 0.15);
+        --bg-elevated: rgba(75, 86, 148, 0.2);
+        --text-primary: #EAE0CF;
+        --text-secondary: #8BB8E8;
+        --text-muted: rgba(234, 224, 207, 0.5);
+        --accent-primary: #8BB8E8;
+        --accent-secondary: #4B5694;
+        --border-color: rgba(139, 184, 232, 0.2);
+      }
+      html.theme-transition,
+      html.theme-transition *,
+      html.theme-transition *::before,
+      html.theme-transition *::after {
+        transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease !important;
+      }
+      html.theme-transition .material-symbols-outlined {
+        transition: none !important;
+      }
+      [data-theme="dark"] {
+        --color-primary-50: rgba(139, 184, 232, 0.08);
+        --color-primary-100: rgba(139, 184, 232, 0.12);
+        --color-primary-200: rgba(139, 184, 232, 0.2);
+        --color-primary-300: rgba(139, 184, 232, 0.3);
+        --color-primary-400: #8BB8E8;
+        --color-primary-500: #8BB8E8;
+        --color-primary-600: #8BB8E8;
+        --color-primary-700: #4B5694;
+        --color-primary-800: #4B5694;
+        --color-primary-900: #4B5694;
+        --color-slate-50: #111844;
+        --color-slate-100: rgba(75, 86, 148, 0.15);
+        --color-slate-200: rgba(139, 184, 232, 0.2);
+        --color-slate-300: rgba(139, 184, 232, 0.3);
+        --color-slate-400: rgba(234, 224, 207, 0.5);
+        --color-slate-500: #8BB8E8;
+        --color-slate-600: #8BB8E8;
+        --color-slate-700: #8BB8E8;
+        --color-slate-800: #4B5694;
+        --color-slate-900: #EAE0CF;
+        --color-white: #111844;
+        --color-black: #EAE0CF;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="themeToggle" onclick="toggleTheme()" style="position:fixed;bottom:24px;right:24px;z-index:10000;width:40px;height:40px;border-radius:12px;background:var(--bg-elevated);border:1px solid var(--border-color);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 6px -1px rgba(17,45,78,0.06),0 2px 4px -1px rgba(17,45,78,0.03);font-size:1.25rem">
+      <span class="material-symbols-outlined" id="themeIcon" style="font-variation-settings:'FILL' 1">light_mode</span>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+    (function() {
+      var theme = localStorage.getItem('devorbit-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+      var icon = document.getElementById('themeIcon');
+      if (icon) icon.textContent = theme === 'dark' ? 'dark_mode' : 'light_mode';
+
+      function applyTheme(t, animate) {
+        if (animate) document.documentElement.classList.add('theme-transition');
+        document.documentElement.setAttribute('data-theme', t);
+        localStorage.setItem('devorbit-theme', t);
+        if (icon) icon.textContent = t === 'dark' ? 'dark_mode' : 'light_mode';
+        fetch('http://localhost:3000/api/theme', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ theme: t }) }).catch(function(){});
+        setTimeout(function() { document.documentElement.classList.remove('theme-transition'); }, 400);
+      }
+
+      window.toggleTheme = function() {
+        var current = document.documentElement.getAttribute('data-theme') || 'light';
+        applyTheme(current === 'dark' ? 'light' : 'dark', true);
+      };
+
+      function syncFromServer() {
+        fetch('http://localhost:3000/api/theme', { cache: 'no-store' })
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (data && (data.theme === 'dark' || data.theme === 'light')) {
+              var current = document.documentElement.getAttribute('data-theme');
+              if (current !== data.theme) {
+                document.documentElement.classList.add('theme-transition');
+                document.documentElement.setAttribute('data-theme', data.theme);
+                localStorage.setItem('devorbit-theme', data.theme);
+                if (icon) icon.textContent = data.theme === 'dark' ? 'dark_mode' : 'light_mode';
+                setTimeout(function() { document.documentElement.classList.remove('theme-transition'); }, 400);
+              }
+            }
+          }).catch(function(){});
+      }
+
+      setInterval(syncFromServer, 3000);
+      document.addEventListener('visibilitychange', function() { if (!document.hidden) syncFromServer(); });
+      window.addEventListener('focus', syncFromServer);
+    })();
+    </script>
+  </body>
+</html>

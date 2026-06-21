@@ -1,0 +1,102 @@
+[
+  {
+    "question": "hi",
+    "answer": "Hey there! How can I assist you today? 😊"
+  },
+  {
+    "question": "hello",
+    "answer": "Hi! Welcome to DevOrbit. How can I help you today?"
+  },
+  {
+    "question": "hey there",
+    "answer": "Hey there! How can I assist you today? 😊"
+  },
+  {
+    "question": "how are you",
+    "answer": "I'm doing great, thanks for asking! How can I help you today?"
+  },
+  {
+    "question": "what is your name",
+    "answer": "I'm the DevOrbit AI Assistant! I'm here to answer your questions about our services, pricing, technologies, and more."
+  },
+  {
+    "question": "who are you",
+    "answer": "I'm the DevOrbit AI Assistant! I can help you with information about our services, pricing, portfolio, and tech stack."
+  },
+  {
+    "question": "can you help me",
+    "answer": "Of course! I can help you with information about DevOrbit's services, pricing, technologies, portfolio, and more. What would you like to know?"
+  },
+  {
+    "question": "thank you",
+    "answer": "You're welcome! 😊 Feel free to ask if you have any other questions."
+  },
+  {
+    "question": "thanks",
+    "answer": "You're welcome! Happy to help. Let me know if there's anything else."
+  },
+  {
+    "question": "bye",
+    "answer": "Goodbye! Feel free to come back anytime. Have a great day! 😊"
+  },
+  {
+    "question": "What services does DevOrbit offer?",
+    "answer": "DevOrbit offers a comprehensive range of digital services including web development, mobile app development, AI and machine learning solutions, cloud infrastructure, UI/UX design, DevOps consulting, and custom enterprise software development."
+  },
+  {
+    "question": "What technologies does DevOrbit use?",
+    "answer": "We specialize in modern technologies including React, Next.js, Vue.js, Node.js, Python, TypeScript, Go, AWS, Azure, Google Cloud, Docker, Kubernetes, PostgreSQL, MongoDB, TensorFlow, and PyTorch. We select the best tech stack for each project's unique requirements."
+  },
+  {
+    "question": "How much does DevOrbit charge for a website?",
+    "answer": "Our pricing is project-based and varies depending on complexity and scope. A simple landing page starts around $2,000, while a full-featured web application can range from $10,000 to $50,000+. Contact us for a free consultation and custom quote."
+  },
+  {
+    "question": "What is the typical project timeline?",
+    "answer": "Project timelines depend on scope. A basic website takes 2-4 weeks, a complex web application 6-12 weeks, and enterprise solutions 3-6 months. We provide a detailed timeline during the proposal phase and follow agile development for transparency."
+  },
+  {
+    "question": "Does DevOrbit build mobile apps?",
+    "answer": "Yes! We build native iOS and Android apps using Swift, Kotlin, and cross-platform solutions with React Native and Flutter. Our mobile apps feature clean architecture, push notifications, offline support, and seamless backend integration."
+  },
+  {
+    "question": "What AI solutions does DevOrbit provide?",
+    "answer": "We deliver AI solutions including custom machine learning models, natural language processing (chatbots, document analysis), computer vision systems, predictive analytics, recommendation engines, and AI-powered automation. We use frameworks like TensorFlow, PyTorch, and Hugging Face."
+  },
+  {
+    "question": "Can I see DevOrbit's portfolio?",
+    "answer": "Absolutely! Our portfolio showcases projects across e-commerce, healthcare, fintech, education, and SaaS platforms. Visit our Portfolio page or contact us and we'll share case studies relevant to your industry."
+  },
+  {
+    "question": "How does the development process work?",
+    "answer": "Our process follows five phases: 1) Discovery & Strategy — understanding your goals, 2) Design — wireframes and prototypes, 3) Development — agile sprints with weekly updates, 4) Testing — thorough QA and user acceptance testing, 5) Launch & Support — deployment and ongoing maintenance."
+  },
+  {
+    "question": "Does DevOrbit provide post-launch support?",
+    "answer": "Yes, we offer comprehensive post-launch support including bug fixes, feature updates, performance monitoring, security patches, and 24/7 emergency support. We have flexible maintenance plans tailored to your needs."
+  },
+  {
+    "question": "How can I contact DevOrbit?",
+    "answer": "You can reach us through our website contact form, email us at hello@devorbit.com, or call us at +1 (555) 123-4567. We typically respond within 24 hours. You can also schedule a free consultation directly through our Calendly link."
+  },
+  {
+    "question": "What industries does DevOrbit serve?",
+    "answer": "We serve a wide range of industries including healthcare, fintech, e-commerce, education, real estate, logistics, entertainment, and SaaS. Our team has deep domain expertise across these sectors."
+  },
+  {
+    "question": "Does DevOrbit offer UI/UX design services?",
+    "answer": "Yes, our design team specializes in user research, information architecture, wireframing, high-fidelity prototyping, usability testing, and design systems. We create intuitive, accessible, and visually stunning interfaces."
+  },
+  {
+    "question": "What is DevOrbit's tech stack for web development?",
+    "answer": "For web development, we use React, Next.js, Vue.js, and Angular on the frontend, with Node.js, Python (Django/FastAPI), and Go on the backend. We leverage TypeScript, Tailwind CSS, Prisma, PostgreSQL, and cloud platforms like AWS and Vercel."
+  },
+  {
+    "question": "Does DevOrbit do DevOps and cloud?",
+    "answer": "Absolutely. We offer full DevOps services including CI/CD pipeline setup, infrastructure as code (Terraform, Pulumi), containerization (Docker, Kubernetes), cloud migration, monitoring (Datadog, Grafana), and AWS/Azure/GCP architecture consulting."
+  },
+  {
+    "question": "What is DevOrbit's project discovery process?",
+    "answer": "During discovery, we conduct stakeholder interviews, analyze your target audience, review competitors, define technical requirements, and create a project roadmap. The result is a detailed proposal with timeline, milestones, and cost estimate — at no obligation."
+  }
+]

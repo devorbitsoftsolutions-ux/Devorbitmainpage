@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pypdf
+python-dotenv
+langchain<1.0.0
+langchain-community<0.4.0
+langchain-openai<1.0.0
+langchain-google-genai<2.0.0
+langchain-huggingface<1.0.0
+faiss-cpu
+sentence-transformers

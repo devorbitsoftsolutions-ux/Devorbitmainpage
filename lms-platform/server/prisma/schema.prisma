@@ -1,0 +1,565 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  intern
+  mentor
+  admin
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String
+  password     String
+  role         UserRole @default(intern)
+  status       String   @default("active")
+  profilePhoto String?
+  linkedinUrl  String?
+  mentorId     String?
+  applicantId  String?   @unique
+  staffId      String?   @unique
+  phone        String?
+  bio          String?
+  profession   String?
+  fieldOfStudy String?
+  skills       String[]  @default([])
+  tokenVersion   Int      @default(0)
+  totpSecret   String?
+  totpEnabled  Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  enrollments          Enrollment[]
+  progress             ContentProgress[]
+  quizAttempts         QuizAttempt[]
+  assignmentSubmissions AssignmentSubmission[]
+  otps                 Otp[]
+  auditLogs            AuditLog[]
+  batchMentors         BatchMentor[]
+  dailyTaskSubmissions DailyTaskSubmission[]
+  announcements Announcement[]
+
+  @@unique([email, role])
+  @@map("users")
+}
+
+model Otp {
+  id          String    @id @default(cuid())
+  userId      String
+  code        String
+  type        String
+  status      String    @default("PENDING")
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(3)
+  expiresAt   DateTime
+  verifiedAt  DateTime?
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("otps")
+}
+
+model AuditLog {
+  id        String    @id @default(cuid())
+  userId    String?
+  action    String
+  details   Json      @default("{}")
+  ipAddress String?
+  userAgent String?
+  status    String
+  createdAt DateTime  @default(now())
+
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("audit_logs")
+}
+
+model Course {
+  id          String       @id @default(cuid())
+  title       String
+  description String
+  mentorId    String?
+  modules     Json         @default("[]")
+  startDate   DateTime?
+  endDate     DateTime?
+  cohort      String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  enrollments   Enrollment[]
+  modulesModel  Module[]
+  weeks         Week[]
+  resources     LearningResource[]
+  liveSessions  LiveSession[]
+  batches       Batch[]
+
+  @@map("courses")
+}
+
+model Module {
+  id                String   @id @default(cuid())
+  courseId          String
+  title             String
+  description       String?
+  objectives        String?
+  estimatedDuration Int?
+  status            String   @default("draft")
+  order             Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  course            Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  weeks             Week[]
+
+  @@unique([courseId, order])
+  @@map("modules")
+}
+
+model Enrollment {
+  id          String    @id @default(cuid())
+  userId      String
+  courseId    String
+  mentorId    String?
+  internId    String?
+  batchId     String?
+  status      String    @default("approved")
+  approvedAt  DateTime?
+  suspendedAt DateTime?
+  removedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id])
+  course Course @relation(fields: [courseId], references: [id])
+
+  @@unique([userId, courseId])
+  @@index([mentorId])
+  @@index([batchId])
+  @@map("enrollments")
+}
+
+model Progress {
+  id                String   @id @default(cuid())
+  userId            String
+  courseId          String
+  completedModules  Int[]    @default([])
+  quizScores        Json     @default("[]")
+  projectsSubmitted Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([userId, courseId])
+  @@map("progress")
+}
+
+model Project {
+  id             String   @id @default(cuid())
+  userId         String
+  courseId       String
+  title          String
+  description    String?
+  githubLink     String?
+  fileUrl        String?
+  weekNumber     Int?
+  status         String   @default("pending")
+  mentorFeedback String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("projects")
+}
+
+model Discussion {
+  id          String   @id @default(cuid())
+  courseId    String?
+  batchId     String?
+  authorId    String
+  isAnonymous Boolean  @default(false)
+  title       String
+  body        String
+  tags        String[] @default([])
+  votes       Json     @default("[]")
+  replies     Json     @default("[]")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("discussions")
+}
+
+model Certificate {
+  id                 String    @id @default(cuid())
+  userId             String
+  courseId           String
+  mentorId           String?
+  templateId         String?
+  isPaid             Boolean   @default(false)
+  price              Float     @default(9.99)
+  pdfUrl             String?
+  certId             String    @unique @default(cuid())
+  eligibilityStatus  String    @default("not_eligible")
+  certificateStatus  String    @default("pending")
+  verificationUrl    String?
+  linkedinUrl        String?
+  qrCode             String?
+  issuedAt           DateTime?
+  downloadedAt       DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@unique([userId, courseId])
+  @@map("certificates")
+}
+
+model CertificateTemplate {
+  id          String   @id @default(cuid())
+  name        String
+  courseId    String?
+  htmlContent String   @default("")
+  config      Json     @default("{}")
+  isActive    Boolean  @default(false)
+  isDraft     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("certificate_templates")
+}
+
+model Feedback {
+  id          String   @id @default(cuid())
+  userId      String?
+  courseId    String
+  ratings     Json     @default("{}")
+  comment     String?
+  isAnonymous Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@map("feedback")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   @default("info")
+  message   String
+  read      Boolean  @default(false)
+  senderId  String?
+  createdAt DateTime @default(now())
+
+  @@map("notifications")
+}
+
+model Message {
+  id           String   @id @default(cuid())
+  senderId     String
+  receiverId   String
+  text         String
+  voiceNoteUrl String?
+  duration     Float?
+  read         Boolean  @default(false)
+  readAt       DateTime?
+  createdAt    DateTime @default(now())
+
+  @@index([senderId])
+  @@index([receiverId])
+  @@map("messages")
+}
+
+model Week {
+  id             String    @id @default(cuid())
+  courseId       String
+  moduleId       String?
+  weekNumber     Int
+  title          String
+  description    String?
+  objectives     String?
+  estimatedHours Float?
+  status         String    @default("draft")
+  order          Int       @default(0)
+  prerequisites  Json      @default("[]")
+  scheduledDate  DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  course        Course              @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  module        Module?             @relation(fields: [moduleId], references: [id])
+  topics        Topic[]
+  resources     LearningResource[]
+  liveSessions  LiveSession[]
+  dailyTasks    DailyTask[]
+  externalEnvs  ExternalEnvironment[]
+
+  @@unique([courseId, weekNumber])
+  @@index([moduleId])
+  @@map("weeks")
+}
+
+model Topic {
+  id            String   @id @default(cuid())
+  weekId        String
+  title         String
+  order         Int      @default(0)
+  contentType   String   // video, theory, assessment, assignment, quiz, coding, daily_task, external_env
+  content       Json     @default("{}")
+  duration      Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  week         Week                   @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  progress     ContentProgress[]
+  quizAttempts QuizAttempt[]
+  submissions  AssignmentSubmission[]
+
+  @@map("topics")
+}
+
+model ContentProgress {
+  id                String    @id @default(cuid())
+  userId            String
+  topicId           String
+  completed         Boolean   @default(false)
+  watchDuration     Int?
+  totalDuration     Float?
+  watchedPercentage Float?    @default(0)
+  completionThreshold Float?  @default(80)
+  watchedSegments   Json      @default("[]")
+  notes             String?
+  bookmarks         Json      @default("[]")
+  score             Float?
+  attempts          Int       @default(0)
+  completedAt       DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  topic Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  user  User   @relation(fields: [userId], references: [id])
+
+  @@unique([userId, topicId])
+  @@map("content_progress")
+}
+
+model QuizAttempt {
+  id          String    @id @default(cuid())
+  userId      String
+  topicId     String
+  answers     Json      @default("[]")
+  score       Float?
+  totalScore  Float?
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@map("quiz_attempts")
+}
+
+model AssignmentSubmission {
+  id           String    @id @default(cuid())
+  userId       String
+  topicId      String
+  text         String?
+  fileUrl      String?
+  githubLink   String?
+  externalLink String?
+  status       String    @default("submitted")
+  score        Float?
+  feedback     String?
+  submittedAt  DateTime  @default(now())
+  gradedAt     DateTime?
+
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id])
+
+  @@map("assignment_submissions")
+}
+
+model DailyTask {
+  id          String   @id @default(cuid())
+  weekId      String
+  title       String
+  description String?
+  dueDate     DateTime?
+  attachments Json     @default("[]")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  week        Week                @relation(fields: [weekId], references: [id], onDelete: Cascade)
+  submissions DailyTaskSubmission[]
+
+  @@map("daily_tasks")
+}
+
+model DailyTaskSubmission {
+  id         String    @id @default(cuid())
+  taskId     String
+  userId     String
+  text       String?
+  fileUrl    String?
+  status     String    @default("pending")
+  feedback   String?
+  submittedAt DateTime @default(now())
+  reviewedAt  DateTime?
+
+  task       DailyTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id])
+
+  @@unique([taskId, userId])
+  @@map("daily_task_submissions")
+}
+
+model ExternalEnvironment {
+  id           String   @id @default(cuid())
+  weekId       String
+  title        String
+  platform     String   // replit, codesandbox, stackblitz, colab, figma, other
+  url          String
+  description  String?
+  instructions String?
+  createdAt    DateTime @default(now())
+
+  week         Week     @relation(fields: [weekId], references: [id], onDelete: Cascade)
+
+  @@map("external_environments")
+}
+
+model LearningResource {
+  id          String   @id @default(cuid())
+  courseId    String?
+  weekId      String?
+  type        String   // pdf, slides, cheatsheet, template, dataset, code, docs, external
+  title       String
+  url         String
+  description String?
+  createdAt   DateTime @default(now())
+
+  course Course? @relation(fields: [courseId], references: [id])
+  week   Week?   @relation(fields: [weekId], references: [id], onDelete: Cascade)
+
+  @@map("learning_resources")
+}
+
+model LiveSession {
+  id           String   @id @default(cuid())
+  weekId       String?
+  courseId     String?
+  platform     String
+  url          String
+  title        String
+  description  String?
+  scheduledAt  DateTime
+  duration     Int?
+  recordingUrl String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  week   Week?   @relation(fields: [weekId], references: [id], onDelete: SetNull)
+  course Course? @relation(fields: [courseId], references: [id])
+
+  @@map("live_sessions")
+}
+
+model Batch {
+  id          String   @id @default(cuid())
+  batchId     String   @unique
+  name        String
+  description String?
+  program     String?
+  courseId    String?
+  course      Course?  @relation(fields: [courseId], references: [id])
+  startDate   DateTime?
+  endDate     DateTime?
+  maxCapacity Int      @default(20)
+  status      String   @default("upcoming")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  mentors     BatchMentor[]
+  announcements Announcement[]
+
+  @@map("batches")
+}
+
+model BatchMentor {
+  id        String   @id @default(cuid())
+  batchId   String
+  batch     Batch    @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  mentorId  String
+  mentor    User     @relation(fields: [mentorId], references: [id])
+  capacity  Int      @default(10)
+  assignedCount Int  @default(0)
+
+  @@unique([batchId, mentorId])
+  @@map("batch_mentors")
+}
+
+model Announcement {
+  id        String    @id @default(cuid())
+  batchId   String
+  authorId  String
+  title     String
+  content   String
+  pinned    Boolean   @default(false)
+  scheduledAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  batch     Batch     @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  author    User      @relation(fields: [authorId], references: [id])
+
+  @@map("announcements")
+}
+
+model Application {
+  id                 String   @id @default(cuid())
+  applicantId        String   @unique
+  userId             String?
+  fullName           String
+  fatherName         String?
+  email              String
+  phone              String?
+  education          Json     @default("{}")
+  role               String?
+  technicalSkills    String?
+  projects           String?
+  portfolioLinks     String?
+  previousExperience Json     @default("{}")
+  problemSolving     String?
+  motivation         String?
+  availability       Json     @default("{}")
+  github             String?
+  linkedin           String?
+  workPreference     String?
+  proficiency        Int?
+  extraInfo          String?
+  status             String   @default("new")
+  adminNotes         String?
+  statusHistory      Json     @default("[]")
+  submittedAt        DateTime @default(now())
+  passwordSet        Boolean  @default(false)
+  batchId            String?
+  mentorId           String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@map("applications")
+}
+
+model ContactMessage {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  projectType String?
+  message     String
+  read        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@map("contact_messages")
+}
